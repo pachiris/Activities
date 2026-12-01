@@ -67,6 +67,11 @@ function toModelName(label: string | null | undefined): string | undefined {
     : undefined
 }
 
+// The closed model switcher only shows the response mode, never the model
+// name. The selected model only appears in the open model menu, as the
+// checked radio item, so it is read there and kept for later updates.
+let menuModelName: string | undefined
+
 function countWords(text: string | null | undefined): number {
   const trimmed = text?.trim()
   return trimmed
@@ -105,7 +110,8 @@ presence.on('UpdateData', async () => {
     return (heading === 'グローバル検索' || heading === 'Global search')
       && (placeholder === '検索...' || placeholder === '検索…' || placeholder === 'Search...' || placeholder === 'Search…')
   })
-  let gptName = toModelName(document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent)
+  menuModelName = toModelName(document.querySelector('[role="menu"] [role="menuitemradio"][aria-checked="true"]')?.textContent) ?? menuModelName
+  let gptName = toModelName(document.querySelector('button[data-testid=model-switcher-dropdown-button]')?.textContent) ?? menuModelName
   const setChatSmallImage = () => {
     if (isTalking) {
       presenceData.smallImageKey = ActivityAssets.Talking
